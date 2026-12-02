@@ -1,9 +1,9 @@
 from unittest.mock import patch
 
+import pytest
 from django.contrib import admin
 from django.test import RequestFactory
 from django.urls import reverse
-import pytest
 
 from events.forms import EventForm
 from events.models import Event

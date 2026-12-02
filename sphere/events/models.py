@@ -69,7 +69,7 @@ class Event(models.Model):
             (self._meta.get_field(name).verbose_name, getattr(self, name))
             for name in fields if getattr(self, name).strip()
         ]
-    
+
     def save(self, *args, **kwargs):
         if not self.slug:
             max_slug_length = self._meta.get_field('slug').max_length
@@ -90,7 +90,7 @@ class Category(models.Model):
 
     def get_absolute_url(self):
         return reverse('events:category_events', kwargs={"cat_slug": self.slug})
-    
+
     def save(self, *args, **kwargs):
         if not self.slug:
             max_slug_length = self._meta.get_field('slug').max_length

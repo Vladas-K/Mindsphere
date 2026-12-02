@@ -50,7 +50,13 @@ venv/bin/python -m pip check
 venv/bin/python sphere/manage.py check
 venv/bin/python sphere/manage.py makemigrations --check --dry-run
 venv/bin/python -m pytest
+venv/bin/python -m ruff check sphere
+venv/bin/python -m ruff format --check sphere
 ```
+
+Ruff проверяет Python-код и форматирование; команды выше не изменяют файлы.
+Настройки находятся в `ruff.toml`: Python 3.12, длина строки 88, проверка
+PEP 8, ошибок, импортов и сложности функций. Сгенерированные миграции исключены.
 
 Все тесты находятся в `sphere/tests/` и используют pytest с pytest-django.
 Общие фикстуры — в `sphere/tests/conftest.py`; проверки сгруппированы по

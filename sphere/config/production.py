@@ -8,7 +8,6 @@ from .environment import env_bool, load_env
 from .settings import *  # noqa: F403
 from .settings import BASE_DIR
 
-
 load_env(os.environ.get('DJANGO_ENV_FILE', BASE_DIR.parent / '.env'))
 
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '').strip()

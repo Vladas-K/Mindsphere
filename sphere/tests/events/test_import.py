@@ -1,11 +1,11 @@
 from io import StringIO
 from pathlib import Path
 
+import pytest
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.urls import reverse
 from pytest_django.asserts import assertContains, assertNotContains
-import pytest
 
 from events.catalog import catalog_source
 from events.models import Event

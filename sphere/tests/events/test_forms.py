@@ -1,7 +1,7 @@
+import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from pytest_django.asserts import assertContains, assertNotContains, assertRedirects
-import pytest
 
 from events.catalog import catalog_source, prepare_program
 from events.forms import EventForm

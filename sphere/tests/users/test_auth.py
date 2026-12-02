@@ -1,6 +1,6 @@
+import pytest
 from django.urls import reverse
 from pytest_django.asserts import assertContains, assertNotContains, assertRedirects
-import pytest
 
 from events.models import Event
 

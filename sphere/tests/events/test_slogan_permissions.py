@@ -1,8 +1,8 @@
+import pytest
 from django.contrib import admin
 from django.test import RequestFactory
 from django.urls import reverse
 from pytest_django.asserts import assertContains, assertNotContains
-import pytest
 
 from events.forms import EventForm
 from events.models import Event

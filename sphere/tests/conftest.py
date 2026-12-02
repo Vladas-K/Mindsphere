@@ -2,9 +2,9 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
 from django.contrib.admin import AdminSite
 from django.core.files.uploadedfile import SimpleUploadedFile
-import pytest
 
 from events.admin import EventAdmin
 from events.models import Category, Event

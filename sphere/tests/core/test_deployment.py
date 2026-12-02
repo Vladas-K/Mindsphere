@@ -1,11 +1,11 @@
-from unittest.mock import patch
 import json
 import os
 import subprocess
 import sys
+from unittest.mock import patch
 
-from django.core.exceptions import ImproperlyConfigured
 import pytest
+from django.core.exceptions import ImproperlyConfigured
 
 from config.environment import env_bool, load_env
 

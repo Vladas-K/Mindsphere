@@ -1,7 +1,13 @@
 from django.urls import path
 
-from events.views import (CategoryListView, EventCreateView, EventDeleteView,
-                          EventDetailView, EventListView, EventUpdateView)
+from events.views import (
+    CategoryListView,
+    EventCreateView,
+    EventDeleteView,
+    EventDetailView,
+    EventListView,
+    EventUpdateView,
+)
 
 app_name = 'events'
 

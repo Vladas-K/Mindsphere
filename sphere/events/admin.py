@@ -1,8 +1,8 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
-from .models import Category, Event
 from .forms import EventForm
+from .models import Category, Event
 from .ordering import catalog_position, save_at_position
 
 
