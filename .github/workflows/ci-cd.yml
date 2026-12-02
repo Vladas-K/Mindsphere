@@ -1,0 +1,122 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+jobs:
+  checks:
+    name: Python checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Check dependencies
+        run: python -m pip check
+
+      - name: Lint Python
+        run: python -m ruff check sphere
+
+      - name: Check Django configuration
+        run: python sphere/manage.py check
+
+      - name: Check for missing migrations
+        run: python sphere/manage.py makemigrations --check --dry-run
+
+      - name: Run tests
+        run: python -m pytest
+
+  production_connection:
+    name: Check production connection
+    needs: checks
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment:
+      name: production
+      deployment: false
+
+    steps:
+      - name: Check SSH access to Beget Docker
+        shell: bash
+        env:
+          BEGET_SSH_PRIVATE_KEY: ${{ secrets.BEGET_SSH_PRIVATE_KEY }}
+          BEGET_SSH_KNOWN_HOSTS: ${{ secrets.BEGET_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$BEGET_SSH_PRIVATE_KEY" || -z "$BEGET_SSH_KNOWN_HOSTS" ]]; then
+            echo 'Configure both SSH secrets in the production environment.' >&2
+            exit 1
+          fi
+
+          umask 077
+          ssh_dir=$(mktemp -d "$RUNNER_TEMP/mindsphere-ssh.XXXXXX")
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          printf '%s\n' "$BEGET_SSH_PRIVATE_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$BEGET_SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          unset BEGET_SSH_PRIVATE_KEY BEGET_SSH_KNOWN_HOSTS
+
+          cat > "$ssh_dir/config" <<EOF
+          Host mindsphere-beget mindsphere-docker
+            User v2505714
+            IdentityFile "$ssh_dir/key"
+            IdentitiesOnly yes
+            BatchMode yes
+            StrictHostKeyChecking yes
+            UserKnownHostsFile "$ssh_dir/known_hosts"
+            GlobalKnownHostsFile /dev/null
+            ConnectTimeout 15
+            ServerAliveInterval 15
+            ServerAliveCountMax 3
+            ForwardAgent no
+            RequestTTY no
+
+          Host mindsphere-beget
+            HostName v2505714.beget.tech
+
+          Host mindsphere-docker
+            HostName localhost
+            Port 222
+            ProxyCommand ssh -F "$ssh_dir/config" -W %h:%p mindsphere-beget
+          EOF
+
+          ssh -F "$ssh_dir/config" mindsphere-docker 'bash -se' <<'REMOTE'
+          set -euo pipefail
+          cd /home/v/v2505714/mindsphere_new
+          test "$(id -un)" = v2505714
+          test -f sphere/db.sqlite3
+          test -d sphere/media
+          test -d tmp
+          command -v flock
+          printf 'Current production commit: '
+          git rev-parse HEAD
+          test -z "$(git status --porcelain --untracked-files=no)"
+          venv/bin/python3.12 -m pip check
+          venv/bin/python3.12 sphere/manage.py check --settings=config.production
+          echo 'Production connection checks passed. No deployment performed.'
+          REMOTE
