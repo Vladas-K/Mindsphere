@@ -6,6 +6,15 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      operation:
+        description: 'Check connection or deploy the checked commit'
+        type: choice
+        required: true
+        default: check-connection
+        options:
+          - check-connection
+          - deploy
 
 permissions:
   contents: read
@@ -51,24 +60,37 @@ jobs:
       - name: Run tests
         run: python -m pytest
 
-  production_connection:
-    name: Check production connection
+  production:
+    name: ${{ inputs.operation == 'deploy' && 'Deploy to production' || 'Check production connection' }}
     needs: checks
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 20
     environment:
       name: production
-      deployment: false
+      url: https://workspace.dievent.ru/
+      deployment: ${{ inputs.operation == 'deploy' }}
 
     steps:
-      - name: Check SSH access to Beget Docker
+      - name: Check out the checked commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Run production operation through SSH
         shell: bash
         env:
           BEGET_SSH_PRIVATE_KEY: ${{ secrets.BEGET_SSH_PRIVATE_KEY }}
           BEGET_SSH_KNOWN_HOSTS: ${{ secrets.BEGET_SSH_KNOWN_HOSTS }}
+          OPERATION: ${{ inputs.operation }}
+          TARGET_COMMIT: ${{ github.sha }}
+          DEPLOY_RUN: ${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           set -euo pipefail
+          [[ "$OPERATION" == check-connection || "$OPERATION" == deploy ]]
+          [[ "$TARGET_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$DEPLOY_RUN" =~ ^[0-9]+-[0-9]+$ ]]
           if [[ -z "$BEGET_SSH_PRIVATE_KEY" || -z "$BEGET_SSH_KNOWN_HOSTS" ]]; then
             echo 'Configure both SSH secrets in the production environment.' >&2
             exit 1
@@ -105,6 +127,12 @@ jobs:
             ProxyCommand ssh -F "$ssh_dir/config" -W %h:%p mindsphere-beget
           EOF
 
+          if [[ "$OPERATION" == deploy ]]; then
+            ssh -F "$ssh_dir/config" mindsphere-docker \
+              "bash -se -- '$TARGET_COMMIT' '$DEPLOY_RUN'" < scripts/deploy.sh
+            exit 0
+          fi
+
           ssh -F "$ssh_dir/config" mindsphere-docker 'bash -se' <<'REMOTE'
           set -euo pipefail
           cd /home/v/v2505714/mindsphere_new
@@ -120,3 +148,14 @@ jobs:
           venv/bin/python3.12 sphere/manage.py check --settings=config.production
           echo 'Production connection checks passed. No deployment performed.'
           REMOTE
+
+      - name: Check public HTTPS after deployment
+        if: inputs.operation == 'deploy'
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location \
+            --proto '=https' --proto-redir '=https' --max-redirs 3 \
+            --connect-timeout 10 --max-time 30 \
+            --retry 5 --retry-delay 5 --retry-all-errors \
+            --output /dev/null --write-out 'Production HTTP status: %{http_code}\n' \
+            https://workspace.dievent.ru/
