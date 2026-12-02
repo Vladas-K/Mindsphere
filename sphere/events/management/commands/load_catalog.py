@@ -11,7 +11,10 @@ from events.models import Event
 
 
 class Command(BaseCommand):
-    help = 'Загрузить все 21 программу DI EVENT; --replace убирает остальные из публичного каталога.'
+    help = (
+        'Загрузить все 21 программу DI EVENT; '
+        '--replace убирает остальные из публичного каталога.'
+    )
 
     def add_arguments(self, parser):
         parser.add_argument('--replace', action='store_true')
@@ -29,7 +32,9 @@ class Command(BaseCommand):
                 raise CommandError(f'Нет иллюстрации: {src.name}')
             content = src.read_bytes()
             if dst.exists() and dst.read_bytes() != content:
-                raise CommandError(f'Файл уже существует с другим содержимым: {dst.name}')
+                raise CommandError(
+                    f'Файл уже существует с другим содержимым: {dst.name}'
+                )
         with transaction.atomic():
             active_ids = []
             for row in rows:
@@ -37,7 +42,9 @@ class Command(BaseCommand):
                 order = row['sort_order']
                 event = Event.objects.filter(catalog_page=row['catalog_page']).first()
                 if event is None:
-                    event = Event.objects.filter(name=aliases.get(order, row['name'])).first()
+                    event = Event.objects.filter(
+                        name=aliases.get(order, row['name'])
+                    ).first()
                 if event is None:
                     event = Event.objects.create(
                         name=row['name'], slug=slugify(row['name']), description='',
@@ -53,8 +60,15 @@ class Command(BaseCommand):
                 active_ids.append(event.pk)
             archived = 0
             if options['replace']:
-                archived = Event.objects.exclude(pk__in=active_ids).filter(is_published=True).update(is_published=False)
-        self.stdout.write(self.style.SUCCESS(
-            f'Каталог: {len(active_ids)} программ. Убрано из публичного списка: {archived}. '
-            'Пользователи, внутренние описания и прежние файлы сохранены.'
-        ))
+                archived = (
+                    Event.objects.exclude(pk__in=active_ids)
+                    .filter(is_published=True)
+                    .update(is_published=False)
+                )
+        self.stdout.write(
+            self.style.SUCCESS(
+                f'Каталог: {len(active_ids)} программ. '
+                f'Убрано из публичного списка: {archived}. '
+                'Пользователи, внутренние описания и прежние файлы сохранены.'
+            )
+        )

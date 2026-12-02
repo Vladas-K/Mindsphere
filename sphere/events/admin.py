@@ -9,19 +9,41 @@ from .ordering import catalog_position, save_at_position
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
     form = EventForm
-    list_display = ('name', 'catalog_position', 'category', 'image_thumbnail', 'pub_date')
+    list_display = (
+        'name',
+        'catalog_position',
+        'category',
+        'image_thumbnail',
+        'pub_date',
+    )
     search_fields = ('name', 'short_description', 'description')
     empty_value_display = '-пусто-'
     list_filter = ('is_published', 'pub_date', 'category')
     fieldsets = (
-        ('Программа', {'fields': ('name', 'slug', 'category', 'sort_order', 'is_published')}),
-        ('Публичный каталог', {
-            'fields': ('image', 'number_color', 'slogan', 'short_description'),
-            'description': 'Эту информацию видят все посетители сайта.',
-        }),
-        ('Что входит в концепцию', {
-            'fields': ('scenario', 'interactives', 'host', 'actors', 'music', 'props'),
-        }),
+        (
+            'Программа',
+            {'fields': ('name', 'slug', 'category', 'sort_order', 'is_published')},
+        ),
+        (
+            'Публичный каталог',
+            {
+                'fields': ('image', 'number_color', 'slogan', 'short_description'),
+                'description': 'Эту информацию видят все посетители сайта.',
+            },
+        ),
+        (
+            'Что входит в концепцию',
+            {
+                'fields': (
+                    'scenario',
+                    'interactives',
+                    'host',
+                    'actors',
+                    'music',
+                    'props',
+                ),
+            },
+        ),
         ('Формат мероприятия', {'fields': ('program_format', 'timing', 'dress_code')}),
         ('Только для сотрудников', {'fields': ('description',)}),
     )

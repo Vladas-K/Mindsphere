@@ -8,7 +8,9 @@ User = get_user_model()
 
 class Event(models.Model):
     name = models.CharField(max_length=200, verbose_name='Название')
-    slug = models.SlugField(max_length=200, unique=True, blank=True, verbose_name='Слаг')
+    slug = models.SlugField(
+        max_length=200, unique=True, blank=True, verbose_name='Слаг'
+    )
     slogan = models.CharField('Слоган', max_length=200, blank=True)
     number_color = models.CharField(
         'Цвет номера', max_length=5,
@@ -17,7 +19,9 @@ class Event(models.Model):
         help_text='Выберите цвет, контрастный фону в верхнем левом углу изображения.',
     )
     short_description = models.TextField('Краткое описание для клиентов', blank=True)
-    description = models.TextField(verbose_name='Полное описание для сотрудников', blank=True)
+    description = models.TextField(
+        verbose_name='Полное описание для сотрудников', blank=True
+    )
     scenario = models.TextField('Сценарий', blank=True)
     interactives = models.TextField('Интерактивы', blank=True)
     host = models.TextField('Ведущий', blank=True)
@@ -29,7 +33,9 @@ class Event(models.Model):
     dress_code = models.TextField('Образы / дресс-код', blank=True)
     sort_order = models.PositiveIntegerField('Порядок показа', default=0)
     is_published = models.BooleanField('Показывать в каталоге', default=True)
-    catalog_page = models.PositiveSmallIntegerField(null=True, blank=True, editable=False)
+    catalog_page = models.PositiveSmallIntegerField(
+        null=True, blank=True, editable=False
+    )
     pub_date = models.DateTimeField(auto_now_add=True, verbose_name='Дата публикации')
     category = models.ForeignKey(
         'Category',

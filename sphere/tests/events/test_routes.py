@@ -24,8 +24,13 @@ def test_pages_availability(client, category, name, method):
 
 
 def test_logout_uses_post(authenticated_client):
-    assert authenticated_client.get(reverse('users:logout')).status_code == HTTPStatus.METHOD_NOT_ALLOWED
-    assert authenticated_client.post(reverse('users:logout')).status_code == HTTPStatus.OK
+    assert (
+        authenticated_client.get(reverse('users:logout')).status_code
+        == HTTPStatus.METHOD_NOT_ALLOWED
+    )
+    assert (
+        authenticated_client.post(reverse('users:logout')).status_code == HTTPStatus.OK
+    )
 
 
 def test_detail_requires_login(client, employee, catalog_event):
@@ -35,9 +40,13 @@ def test_detail_requires_login(client, employee, catalog_event):
     assert client.get(url).status_code == HTTPStatus.OK
 
 
-@pytest.mark.parametrize('name', ['event_detail', 'event_create', 'event_delete', 'event_edit'])
+@pytest.mark.parametrize(
+    'name', ['event_detail', 'event_create', 'event_delete', 'event_edit']
+)
 @pytest.mark.parametrize('method', ['get', 'post'])
 def test_redirects(client, catalog_event, name, method):
     args = None if name == 'event_create' else [catalog_event.slug]
     url = reverse('events:' + name, args=args)
-    assertRedirects(getattr(client, method)(url), reverse('users:login') + '?next=' + url)
+    assertRedirects(
+        getattr(client, method)(url), reverse('users:login') + '?next=' + url
+    )

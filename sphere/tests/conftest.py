@@ -78,7 +78,9 @@ def ordering(db):
         a=Event.objects.create(name='A', slug='a', sort_order=0),
         b=Event.objects.create(name='B', slug='b', sort_order=1),
         c=Event.objects.create(name='C', slug='c', sort_order=1),
-        hidden=Event.objects.create(name='Hidden', slug='hidden', sort_order=0, is_published=False),
+        hidden=Event.objects.create(
+            name='Hidden', slug='hidden', sort_order=0, is_published=False
+        ),
     )
 
 

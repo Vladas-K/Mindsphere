@@ -6,7 +6,9 @@ from pathlib import Path
 
 @lru_cache(maxsize=1)
 def catalog_source():
-    return json.loads(Path(__file__).with_name('catalog_source.json').read_text(encoding='utf-8'))
+    return json.loads(
+        Path(__file__).with_name('catalog_source.json').read_text(encoding='utf-8')
+    )
 
 
 # Bottom edge colours extend the original artwork when a caption grows.
@@ -65,16 +67,23 @@ def prepare_program(event, number, total):
     """Only original illustrations inherit their palette and baked-caption masks."""
     page = str(event.catalog_page)
     artwork = catalog_source()['artwork'].get(page)
-    original_art = bool(artwork and event.image and event.image.name == artwork['image'])
+    original_art = bool(
+        artwork and event.image and event.image.name == artwork['image']
+    )
     return {
-        'event': event, 'number': number, 'total': total,
+        'event': event,
+        'number': number,
+        'total': total,
         'art_ink': {'white': '#ffffff', 'black': '#171717'}.get(
-            event.number_color, artwork['number_ink'] if original_art else '#ffffff',
+            event.number_color,
+            artwork['number_ink'] if original_art else '#ffffff',
         ),
         'slogan_ink': artwork['slogan_ink'] if original_art else '#ffffff',
         'art_rule': ART_RULES.get(page, '#b43c46'),
         'art_background': ART_BACKGROUNDS[page] if original_art else '#263546',
         'original_art': original_art,
         'cassette_label': original_art and page == '6',
-        'image_slogan_background': {'6': '#261d4b', '16': '#263546'}.get(page) if original_art else None,
+        'image_slogan_background': {'6': '#261d4b', '16': '#263546'}.get(page)
+        if original_art
+        else None,
     }

@@ -43,7 +43,9 @@ class EventForm(forms.ModelForm):
         )
         if not self.instance.number_color:
             ink = prepare_program(self.instance, None, 0)['art_ink']
-            self.initial['number_color'] = 'black' if int(ink[1:3], 16) < 128 else 'white'
+            self.initial['number_color'] = (
+                'black' if int(ink[1:3], 16) < 128 else 'white'
+            )
         else:
             self.initial.setdefault('number_color', self.instance.number_color)
 
@@ -65,9 +67,25 @@ class EventForm(forms.ModelForm):
         model = Event
 
         fields = [
-            'name', 'slug', 'category', 'sort_order', 'is_published', 'image', 'number_color', 'slogan',
-            'short_description', 'scenario', 'interactives', 'host', 'actors',
-            'music', 'props', 'program_format', 'timing', 'dress_code', 'description',
+            'name',
+            'slug',
+            'category',
+            'sort_order',
+            'is_published',
+            'image',
+            'number_color',
+            'slogan',
+            'short_description',
+            'scenario',
+            'interactives',
+            'host',
+            'actors',
+            'music',
+            'props',
+            'program_format',
+            'timing',
+            'dress_code',
+            'description',
         ]
         labels = {
             'name': 'Название',
@@ -81,15 +99,22 @@ class EventForm(forms.ModelForm):
             'name': 'Введите название мероприятия',
             'slug': 'Введите название мероприятия латинскими буквами',
             'description': 'Внутренняя информация. Доступна только после входа.',
-            'short_description': 'Описание программы, которое видят потенциальные клиенты.',
-            'slogan': 'Поле доступно для изменения только суперпользователю. '
-                      'Текст слогана отображается в публичной карточке программы. '
-                      'Если слоган уже есть на изображении, оставьте поле пустым.',
+            'short_description': (
+                'Описание программы, которое видят потенциальные клиенты.'
+            ),
+            'slogan': (
+                'Поле доступно для изменения только суперпользователю. '
+                'Текст слогана отображается в публичной карточке программы. '
+                'Если слоган уже есть на изображении, оставьте поле пустым.'
+            ),
             'category': 'Выберите категорию',
-            'image': 'Загрузите готовое изображение со встроенным слоганом. Рекомендуем PNG размером '
-                     '1200 × 1252 px или изображение с такими же пропорциями. '
-                     'Сверху слева оставьте свободное место под номер '
-                     '(примерно 220 × 200 px). Номер и скруглённые углы добавит сайт.'
+            'image': (
+                'Загрузите готовое изображение со встроенным слоганом. '
+                'Рекомендуем PNG размером '
+                '1200 × 1252 px или изображение с такими же пропорциями. '
+                'Сверху слева оставьте свободное место под номер '
+                '(примерно 220 × 200 px). Номер и скруглённые углы добавит сайт.'
+            ),
         }
 
         widgets = {

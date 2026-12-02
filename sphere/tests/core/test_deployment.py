@@ -11,7 +11,12 @@ from config.environment import env_bool, load_env
 
 
 def test_values_quotes_and_existing_environment(env_file):
-    env_file.write_text('# comment\n\nDJANGO_SECRET_KEY="file-secret=#literal"\nDJANGO_ALLOWED_HOSTS=\'example.com, www.example.com\'\nEMPTY=\n')
+    env_file.write_text(
+        '# comment\n\n'
+        'DJANGO_SECRET_KEY="file-secret=#literal"\n'
+        "DJANGO_ALLOWED_HOSTS='example.com, www.example.com'\n"
+        'EMPTY=\n'
+    )
     with patch.dict(os.environ, {'DJANGO_SECRET_KEY': 'server-secret'}, clear=True):
         load_env(env_file)
         assert os.environ['DJANGO_SECRET_KEY'] == 'server-secret'
@@ -53,7 +58,9 @@ def test_boolean_values_and_misspellings():
 
 
 def inspect_settings(env_file, sphere_root, module='config.production', overrides=None):
-    env = {key: value for key, value in os.environ.items() if not key.startswith('DJANGO_')}
+    env = {
+        key: value for key, value in os.environ.items() if not key.startswith('DJANGO_')
+    }
     env.update({'PYTHONPATH': str(sphere_root), 'DJANGO_ENV_FILE': str(env_file)})
     env.update(overrides or {})
     # A fresh interpreter keeps production settings separate from pytest settings.
@@ -81,7 +88,10 @@ print(json.dumps({{
 
 
 def test_production_loads_file_and_keeps_existing_data_paths(env_file, sphere_root):
-    env_file.write_text('DJANGO_SECRET_KEY=test-production-secret\nDJANGO_ALLOWED_HOSTS=example.com, test.example.com\n')
+    env_file.write_text(
+        'DJANGO_SECRET_KEY=test-production-secret\n'
+        'DJANGO_ALLOWED_HOSTS=example.com, test.example.com\n'
+    )
     result = inspect_settings(env_file, sphere_root)
     assert result.returncode == 0, result.stderr
     values = json.loads(result.stdout)
@@ -97,20 +107,32 @@ def test_production_loads_file_and_keeps_existing_data_paths(env_file, sphere_ro
 
 
 def test_production_does_not_fall_back_to_development_secret(env_file, sphere_root):
-    result = inspect_settings(env_file, sphere_root, overrides={'DJANGO_ALLOWED_HOSTS': 'example.com'})
+    result = inspect_settings(
+        env_file, sphere_root, overrides={'DJANGO_ALLOWED_HOSTS': 'example.com'}
+    )
     assert result.returncode != 0
     assert 'DJANGO_SECRET_KEY is required' in result.stderr
 
 
 def test_production_requires_hosts(env_file, sphere_root):
-    result = inspect_settings(env_file, sphere_root, overrides={'DJANGO_SECRET_KEY': 'test-production-secret'})
+    result = inspect_settings(
+        env_file, sphere_root, overrides={'DJANGO_SECRET_KEY': 'test-production-secret'}
+    )
     assert result.returncode != 0
     assert 'DJANGO_ALLOWED_HOSTS is required' in result.stderr
 
 
 def test_process_environment_overrides_file_and_enables_redirect(env_file, sphere_root):
     env_file.write_text('DJANGO_SECRET_KEY=file-value\nDJANGO_ALLOWED_HOSTS=file.example\n')
-    result = inspect_settings(env_file, sphere_root, overrides={'DJANGO_SECRET_KEY': 'test-production-secret', 'DJANGO_ALLOWED_HOSTS': 'server.example', 'DJANGO_SECURE_SSL_REDIRECT': 'true'})
+    result = inspect_settings(
+        env_file,
+        sphere_root,
+        overrides={
+            'DJANGO_SECRET_KEY': 'test-production-secret',
+            'DJANGO_ALLOWED_HOSTS': 'server.example',
+            'DJANGO_SECURE_SSL_REDIRECT': 'true',
+        },
+    )
     assert result.returncode == 0, result.stderr
     values = json.loads(result.stdout)
     assert values['secret_from_file']

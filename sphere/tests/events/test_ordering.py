@@ -13,7 +13,11 @@ pytestmark = pytest.mark.django_db
 
 
 def save_form(employee, event=None, position=None, published=True, **extra):
-    data = {'name': event.name if event else 'New', 'slug': event.slug if event else 'new', **extra}
+    data = {
+        'name': event.name if event else 'New',
+        'slug': event.slug if event else 'new',
+        **extra,
+    }
     if published:
         data['is_published'] = 'on'
     if position is not None:
@@ -75,10 +79,17 @@ def test_hide_and_publish_insert_without_hidden_slots(employee, ordering):
 
 
 def test_commit_false_and_admin_save(employee, ordering):
-    form = EventForm(data={'name': 'C', 'slug': 'c', 'sort_order': 1, 'is_published': 'on'}, instance=ordering.c)
+    form = EventForm(
+        data={'name': 'C', 'slug': 'c', 'sort_order': 1, 'is_published': 'on'},
+        instance=ordering.c,
+    )
     assert form.is_valid(), form.errors
     obj = form.save(commit=False)
-    assert list(Event.objects.filter(is_published=True)) == [ordering.a, ordering.b, ordering.c]
+    assert list(Event.objects.filter(is_published=True)) == [
+        ordering.a,
+        ordering.b,
+        ordering.c,
+    ]
     request = RequestFactory().post('/admin/events/event/')
     request.user = employee
     admin.site._registry[Event].save_model(request, obj, form, True)
@@ -87,7 +98,10 @@ def test_commit_false_and_admin_save(employee, ordering):
 
 def test_reordering_rolls_back_if_bulk_update_fails(employee, ordering):
     before = list(Event.objects.values_list('pk', 'sort_order'))
-    with patch('django.db.models.query.QuerySet.bulk_update', side_effect=RuntimeError('failure')):
+    with patch(
+        'django.db.models.query.QuerySet.bulk_update',
+        side_effect=RuntimeError('failure'),
+    ):
         with pytest.raises(RuntimeError):
             save_form(employee, ordering.c, 1)
     assert list(Event.objects.values_list('pk', 'sort_order')) == before
@@ -95,7 +109,19 @@ def test_reordering_rolls_back_if_bulk_update_fails(employee, ordering):
 
 def test_view_and_public_number_match_requested_position(client, employee, ordering):
     client.force_login(employee)
-    response = client.post(reverse('events:event_edit', args=[ordering.c.slug]), {'name': ordering.c.name, 'slug': ordering.c.slug, 'sort_order': 1, 'is_published': 'on'})
+    response = client.post(
+        reverse('events:event_edit', args=[ordering.c.slug]),
+        {
+            'name': ordering.c.name,
+            'slug': ordering.c.slug,
+            'sort_order': 1,
+            'is_published': 'on',
+        },
+    )
     assert response.status_code == 302
     programs = client.get(reverse('events:index')).context['programs']
-    assert [(p['event'].pk, p['number']) for p in programs] == [(ordering.c.pk, 1), (ordering.a.pk, 2), (ordering.b.pk, 3)]
+    assert [(p['event'].pk, p['number']) for p in programs] == [
+        (ordering.c.pk, 1),
+        (ordering.a.pk, 2),
+        (ordering.b.pk, 3),
+    ]

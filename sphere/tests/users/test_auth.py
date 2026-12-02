@@ -4,7 +4,10 @@ from pytest_django.asserts import assertContains, assertNotContains, assertRedir
 
 from events.models import Event
 
-pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures('catalog_event', 'employee')]
+pytestmark = [
+    pytest.mark.django_db,
+    pytest.mark.usefixtures('catalog_event', 'employee'),
+]
 
 
 def test_login_page_has_accessible_fields_and_no_registration(client):
@@ -17,7 +20,10 @@ def test_login_page_has_accessible_fields_and_no_registration(client):
 
 
 def test_successful_login_shows_employee_navigation(client):
-    response = client.post(reverse('users:login'), {'username': 'employee', 'password': 'Employee-test-password'})
+    response = client.post(
+        reverse('users:login'),
+        {'username': 'employee', 'password': 'Employee-test-password'},
+    )
     assertRedirects(response, reverse('events:index'))
     response = client.get(reverse('events:index'))
     for text in ('Анна', 'Добавить программу', 'Изменить пароль', 'Выйти', 'Подробнее'):
@@ -29,19 +35,32 @@ def test_login_returns_to_requested_card(catalog_event, client):
     target = catalog_event.get_absolute_url()
     response = client.get(reverse('users:login'), {'next': target})
     assertContains(response, 'name="next" value="' + target + '"')
-    response = client.post(reverse('users:login'), {'username': 'employee', 'password': 'Employee-test-password', 'next': target})
+    response = client.post(
+        reverse('users:login'),
+        {'username': 'employee', 'password': 'Employee-test-password', 'next': target},
+    )
     assertRedirects(response, target)
     assertContains(client.get(target), catalog_event.description)
 
 
 def test_external_next_does_not_redirect_outside_site(client):
-    response = client.post(reverse('users:login'), {'username': 'employee', 'password': 'Employee-test-password', 'next': 'https://example.org/'})
+    response = client.post(
+        reverse('users:login'),
+        {
+            'username': 'employee',
+            'password': 'Employee-test-password',
+            'next': 'https://example.org/',
+        },
+    )
     assertRedirects(response, reverse('events:index'))
 
 
 def test_invalid_credentials_preserve_login_and_destination(catalog_event, client):
     target = catalog_event.get_absolute_url()
-    response = client.post(reverse('users:login'), {'username': 'employee', 'password': 'Wrong-password', 'next': target})
+    response = client.post(
+        reverse('users:login'),
+        {'username': 'employee', 'password': 'Wrong-password', 'next': target},
+    )
     assertContains(response, 'Не удалось войти.')
     assertContains(response, 'value="employee"')
     assertContains(response, 'name="next" value="' + target + '"')
@@ -52,12 +71,17 @@ def test_invalid_credentials_preserve_login_and_destination(catalog_event, clien
 def test_inactive_account_cannot_login(client, employee):
     employee.is_active = False
     employee.save(update_fields=['is_active'])
-    response = client.post(reverse('users:login'), {'username': 'employee', 'password': 'Employee-test-password'})
+    response = client.post(
+        reverse('users:login'),
+        {'username': 'employee', 'password': 'Employee-test-password'},
+    )
     assertContains(response, 'Не удалось войти.')
     assert '_auth_user_id' not in client.session
 
 
-def test_logout_restores_guest_navigation_and_closes_card(catalog_event, client, employee):
+def test_logout_restores_guest_navigation_and_closes_card(
+    catalog_event, client, employee
+):
     client.force_login(employee)
     response = client.post(reverse('users:logout'))
     assert response.status_code == 200
@@ -74,11 +98,25 @@ def test_guest_pages_do_not_advertise_employee_access(client):
     assertNotContains(response, 'Вход для сотрудников')
 
 
-@pytest.mark.parametrize('old,new,confirmation,invalid_field', [
-    ('Wrong-current-password', 'New-employee-password-82', 'New-employee-password-82', 'old_password'),
-    ('Employee-test-password', 'New-employee-password-82', 'Different-password-93', 'new_password2'),
-    ('Employee-test-password', '123', '123', 'new_password2'),
-], ids=['wrong-current-password', 'mismatched-passwords', 'weak-password'])
+@pytest.mark.parametrize(
+    'old,new,confirmation,invalid_field',
+    [
+        (
+            'Wrong-current-password',
+            'New-employee-password-82',
+            'New-employee-password-82',
+            'old_password',
+        ),
+        (
+            'Employee-test-password',
+            'New-employee-password-82',
+            'Different-password-93',
+            'new_password2',
+        ),
+        ('Employee-test-password', '123', '123', 'new_password2'),
+    ],
+    ids=['wrong-current-password', 'mismatched-passwords', 'weak-password'],
+)
 def test_password_change_errors_are_visible_and_password_is_unchanged(
     client, employee, old, new, confirmation, invalid_field,
 ):
@@ -102,11 +140,22 @@ def test_password_change_errors_are_visible_and_password_is_unchanged(
     assert employee.check_password('Employee-test-password')
 
 
-def test_password_change_preserves_session_and_uses_new_password(catalog_event, client, employee):
+def test_password_change_preserves_session_and_uses_new_password(
+    catalog_event, client, employee
+):
     client.force_login(employee)
-    response = client.post(reverse('users:password_change'), {'old_password': 'Employee-test-password', 'new_password1': 'New-employee-password-82', 'new_password2': 'New-employee-password-82'})
+    response = client.post(
+        reverse('users:password_change'),
+        {
+            'old_password': 'Employee-test-password',
+            'new_password1': 'New-employee-password-82',
+            'new_password2': 'New-employee-password-82',
+        },
+    )
     assertRedirects(response, reverse('users:password_change_done'))
-    assertContains(client.get(reverse('users:password_change_done')), 'Вернуться в каталог')
+    assertContains(
+        client.get(reverse('users:password_change_done')), 'Вернуться в каталог'
+    )
     assert client.get(catalog_event.get_absolute_url()).status_code == 200
     employee.refresh_from_db()
     assert employee.check_password('New-employee-password-82')
@@ -125,7 +174,9 @@ def test_logout_has_navigation_and_local_styles(client, employee):
     assert '_auth_user_id' not in client.session
 
 
-def test_delete_requires_confirmation_and_has_cancel_link(catalog_event, client, employee):
+def test_delete_requires_confirmation_and_has_cancel_link(
+    catalog_event, client, employee
+):
     url = reverse('events:event_delete', kwargs={'slug': catalog_event.slug})
     assert client.get(url).status_code == 302
     assert client.post(url).status_code == 302

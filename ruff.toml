@@ -6,3 +6,6 @@ extend-exclude = ["sphere/**/migrations"]
 [lint]
 # PEP 8, errors, imports, and function complexity.
 select = ["E", "F", "W", "I", "C90"]
+
+[lint.per-file-ignores]
+"sphere/config/settings.py" = ["E501"]

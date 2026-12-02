@@ -4,10 +4,15 @@ from pytest_django.asserts import assertContains, assertNotContains, assertRedir
 
 from events.models import Event
 
-pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures('catalog_event', 'employee')]
+pytestmark = [
+    pytest.mark.django_db,
+    pytest.mark.usefixtures('catalog_event', 'employee'),
+]
 
 
-def test_public_catalog_does_not_expose_internal_content_or_links(catalog_event, category, client):
+def test_public_catalog_does_not_expose_internal_content_or_links(
+    catalog_event, category, client
+):
     for url in (reverse('events:index'), category.get_absolute_url()):
         response = client.get(url)
         assertContains(response, catalog_event.short_description)
@@ -34,14 +39,23 @@ def test_empty_internal_description_offers_edit_link(catalog_event, client, empl
         response = client.get(catalog_event.get_absolute_url())
         assertContains(response, 'Полное описание пока не добавлено.')
         assertContains(response, 'Добавить описание')
-        assertContains(response, reverse('events:event_edit', args=[catalog_event.slug]) + '#id_description')
-        assertContains(response, reverse('events:event_delete', args=[catalog_event.slug]))
+        assertContains(
+            response,
+            reverse('events:event_edit', args=[catalog_event.slug]) + '#id_description',
+        )
+        assertContains(
+            response, reverse('events:event_delete', args=[catalog_event.slug])
+        )
         assertNotContains(response, 'cdn.jsdelivr.net')
 
 
-def test_internal_description_preserves_line_breaks_and_escapes_html(catalog_event, client, employee):
+def test_internal_description_preserves_line_breaks_and_escapes_html(
+    catalog_event, client, employee
+):
     client.force_login(employee)
-    Event.objects.filter(pk=catalog_event.pk).update(description='Первая строка\n<script>private()</script>')
+    Event.objects.filter(pk=catalog_event.pk).update(
+        description='Первая строка\n<script>private()</script>'
+    )
     response = client.get(catalog_event.get_absolute_url())
     assertContains(response, 'Первая строка<br>&lt;script&gt;private()&lt;/script&gt;')
     assertNotContains(response, '<script>private()')

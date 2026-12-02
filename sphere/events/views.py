@@ -15,7 +15,11 @@ class EventListView(ListView):
     template_name = 'events/index.html'
 
     def get_queryset(self):
-        return Event.objects.filter(is_published=True).select_related('category').defer('description')
+        return (
+            Event.objects.filter(is_published=True)
+            .select_related('category')
+            .defer('description')
+        )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -34,7 +38,10 @@ class EventListView(ListView):
             for number, event in enumerate(events, 1)
         ]
         split = max(1, total // 2)
-        context['index_columns'] = (context['programs'][:split], context['programs'][split:])
+        context['index_columns'] = (
+            context['programs'][:split],
+            context['programs'][split:],
+        )
         return context
 
 
@@ -61,8 +68,14 @@ class EventDetailView(LoginRequiredMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        published_ids = list(Event.objects.filter(is_published=True).values_list('pk', flat=True))
-        number = published_ids.index(self.object.pk) + 1 if self.object.pk in published_ids else None
+        published_ids = list(
+            Event.objects.filter(is_published=True).values_list('pk', flat=True)
+        )
+        number = (
+            published_ids.index(self.object.pk) + 1
+            if self.object.pk in published_ids
+            else None
+        )
         context['program'] = prepare_program(self.object, number, len(published_ids))
         return context
 

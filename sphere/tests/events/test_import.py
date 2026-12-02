@@ -10,7 +10,10 @@ from pytest_django.asserts import assertContains, assertNotContains
 from events.catalog import catalog_source
 from events.models import Event
 
-pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures('catalog_event', 'employee')]
+pytestmark = [
+    pytest.mark.django_db,
+    pytest.mark.usefixtures('catalog_event', 'employee'),
+]
 
 
 def test_complete_catalog_import_is_repeatable(catalog_event, client):
@@ -20,7 +23,9 @@ def test_complete_catalog_import_is_repeatable(catalog_event, client):
     expected = catalog_source()['programs']
     assert active.count() == 21
     assert list(active.values_list('name', flat=True)) == [r['name'] for r in expected]
-    assert Event.objects.get(pk=catalog_event.pk).description == catalog_event.description
+    assert (
+        Event.objects.get(pk=catalog_event.pk).description == catalog_event.description
+    )
     assert get_user_model().objects.count() == 1
     for event, row in zip(active, expected):
         assert event.catalog_page == row['catalog_page']
