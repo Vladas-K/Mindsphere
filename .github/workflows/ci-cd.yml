@@ -49,7 +49,7 @@ jobs:
         run: python -m pip check
 
       - name: Lint Python
-        run: python -m ruff check sphere
+        run: python -m ruff check sphere scripts
 
       - name: Check Django configuration
         run: python sphere/manage.py check
@@ -78,19 +78,14 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
 
-      - name: Run production operation through SSH
+      - name: Prepare temporary SSH configuration
+        id: ssh
         shell: bash
         env:
           BEGET_SSH_PRIVATE_KEY: ${{ secrets.BEGET_SSH_PRIVATE_KEY }}
           BEGET_SSH_KNOWN_HOSTS: ${{ secrets.BEGET_SSH_KNOWN_HOSTS }}
-          OPERATION: ${{ inputs.operation }}
-          TARGET_COMMIT: ${{ github.sha }}
-          DEPLOY_RUN: ${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           set -euo pipefail
-          [[ "$OPERATION" == check-connection || "$OPERATION" == deploy ]]
-          [[ "$TARGET_COMMIT" =~ ^[0-9a-f]{40}$ ]]
-          [[ "$DEPLOY_RUN" =~ ^[0-9]+-[0-9]+$ ]]
           if [[ -z "$BEGET_SSH_PRIVATE_KEY" || -z "$BEGET_SSH_KNOWN_HOSTS" ]]; then
             echo 'Configure both SSH secrets in the production environment.' >&2
             exit 1
@@ -127,13 +122,28 @@ jobs:
             ProxyCommand ssh -F "$ssh_dir/config" -W %h:%p mindsphere-beget
           EOF
 
+          printf 'config=%s/config\n' "$ssh_dir" >> "$GITHUB_OUTPUT"
+          trap - EXIT
+
+      - name: Run production operation through SSH
+        shell: bash
+        env:
+          SSH_CONFIG: ${{ steps.ssh.outputs.config }}
+          OPERATION: ${{ inputs.operation }}
+          TARGET_COMMIT: ${{ github.sha }}
+          DEPLOY_RUN: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          [[ "$OPERATION" == check-connection || "$OPERATION" == deploy ]]
+          [[ "$TARGET_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$DEPLOY_RUN" =~ ^[0-9]+-[0-9]+$ ]]
           if [[ "$OPERATION" == deploy ]]; then
-            ssh -F "$ssh_dir/config" mindsphere-docker \
+            ssh -F "$SSH_CONFIG" mindsphere-docker \
               "bash -se -- '$TARGET_COMMIT' '$DEPLOY_RUN'" < scripts/deploy.sh
             exit 0
           fi
 
-          ssh -F "$ssh_dir/config" mindsphere-docker 'bash -se' <<'REMOTE'
+          ssh -F "$SSH_CONFIG" mindsphere-docker 'bash -se' <<'REMOTE'
           set -euo pipefail
           cd /home/v/v2505714/mindsphere_new
           test "$(id -un)" = v2505714
@@ -159,3 +169,26 @@ jobs:
             --retry 5 --retry-delay 5 --retry-all-errors \
             --output /dev/null --write-out 'Production HTTP status: %{http_code}\n' \
             https://workspace.dievent.ru/
+
+      - name: Keep the latest five CI/CD database backups
+        if: success() && inputs.operation == 'deploy'
+        shell: bash
+        env:
+          SSH_CONFIG: ${{ steps.ssh.outputs.config }}
+          TARGET_COMMIT: ${{ github.sha }}
+          DEPLOY_RUN: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          [[ "$TARGET_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$DEPLOY_RUN" =~ ^[0-9]+-[0-9]+$ ]]
+          ssh -F "$SSH_CONFIG" mindsphere-docker \
+            "/home/v/v2505714/mindsphere_new/venv/bin/python3.12 - '$TARGET_COMMIT' '$DEPLOY_RUN'" \
+            < scripts/prune_backups.py
+
+      - name: Remove temporary SSH files
+        if: always() && steps.ssh.outputs.config != ''
+        shell: bash
+        env:
+          SSH_CONFIG: ${{ steps.ssh.outputs.config }}
+        run: |
+          rm -rf -- "${SSH_CONFIG%/config}"

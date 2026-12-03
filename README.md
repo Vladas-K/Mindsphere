@@ -50,7 +50,7 @@ venv/bin/python -m pip check
 venv/bin/python sphere/manage.py check
 venv/bin/python sphere/manage.py makemigrations --check --dry-run
 venv/bin/python -m pytest
-venv/bin/python -m ruff check sphere
+venv/bin/python -m ruff check sphere scripts
 venv/bin/python -m ruff format --check sphere
 ```
 
