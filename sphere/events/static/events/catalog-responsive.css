@@ -203,10 +203,17 @@ body.public-catalog { background: #f7f7f4; }
 /* Match the quieter mobile landing proportions in the production reference. */
 @media screen and (width < 1024px) {
   .mobile-cover { padding: 27.2px 20.4px 37.4px; grid-template-rows: auto minmax(30.6px, .8fr) auto minmax(30.6px, 1.2fr) auto; }
-  .mobile-cover .mobile-logo { width: 44.2px; padding: 6.8px; }
+  .mobile-cover .mobile-logo {
+    width: 46px;
+    padding: 0;
+    margin-left: -7px; /* Компенсируем левое поле внутри SVG. */
+    background: transparent;
+    filter: invert(1);
+  }
   .mobile-cover h1 { font-size: clamp(25.5px, 7.395vw, 37.4px); margin-bottom: 17px; }
   .mobile-cover__subtitle { font-size: 11.9px; margin-bottom: 17px; }
   .mobile-cover__intro { font-size: 14.45px; }
+  .mobile-cover__intro span { display: block; }
   .mobile-cover__values { font-size: 9.35px; }
   .mobile-about { padding: 17px 17px 0; }
   .mobile-about > details { padding: 0 13.6px; border-radius: 15.3px; }
