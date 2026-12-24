@@ -160,6 +160,11 @@ body.public-catalog { background: #f7f7f4; }
     margin-left: -1.4167vw;
     border-radius: 16px;
   }
+  .mobile-contact .mobile-logo {
+    margin-inline-start: -6.8vw; /* Компенсируем отступы вокруг видимой части SVG. */
+    background: transparent;
+    filter: invert(1);
+  }
   .mobile-cover__message { position: relative; z-index: 1; max-width: 65%; margin-left: -1.4167vw; }
   .cover-label { display: block; margin: 0 0 16px; font-size: 2vw; font-weight: 900; text-transform: uppercase; margin-bottom: 1.6vw; }
   .mobile-cover h1::after { content: ''; display: block; width: 27.0833vw; height: .5vw; margin-top: 3.5vw; background: #d8212a; }
