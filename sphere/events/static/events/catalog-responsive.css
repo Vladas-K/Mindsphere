@@ -154,7 +154,12 @@ body.public-catalog { background: #f7f7f4; }
   .mobile-index__number { font-size: 1.5cqw; flex-basis: 2cqw; }
   .mobile-index > .catalog-sheet-footer { margin: auto -1.75cqw 0; }
   .mobile-cover .mobile-logo, .mobile-contact .mobile-logo { width: 19.25vw; height: 12vw; max-width: none; max-height: none; padding: 1.1vw 5.6vw; object-fit: contain; position: relative; z-index: 1; display: block; }
-  .mobile-cover .mobile-logo { margin-left: -1.4167vw; }
+  .mobile-cover .mobile-logo {
+    width: 11vw;
+    padding-inline: 0;
+    margin-left: -1.4167vw;
+    border-radius: 16px;
+  }
   .mobile-cover__message { position: relative; z-index: 1; max-width: 65%; margin-left: -1.4167vw; }
   .cover-label { display: block; margin: 0 0 16px; font-size: 2vw; font-weight: 900; text-transform: uppercase; margin-bottom: 1.6vw; }
   .mobile-cover h1::after { content: ''; display: block; width: 27.0833vw; height: .5vw; margin-top: 3.5vw; background: #d8212a; }
