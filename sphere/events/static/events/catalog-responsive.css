@@ -96,13 +96,13 @@ body.public-catalog { background: #f7f7f4; }
 .mobile-contact .contact-catalog-back svg { width: 65%; height: 65%; }
 
 @media screen and (min-width: 1024px) {
+  .mobile-cover h1 span { color: inherit; }
   .mobile-catalog-back:not([hidden]) { display: none; }
   body.public-catalog { background: #efefed; }
   .catalog-document > .catalog-page, .internal-detail > .program-sheet { width: calc(100% - clamp(48px, 8.3333vw, 120px)); max-width: 1552px; margin: 0 auto 24px; border-radius: 24px; box-shadow: 0 8px 32px #18181806; outline: 1px solid #18181808; }
   .catalog-document > .program-sheet { margin-bottom: 56px; }
   .catalog-document > #cover, .catalog-document > #contacts { width: 100%; max-width: none; border-radius: 0; outline: 0; box-shadow: none; }
   .catalog-document > #contacts { margin-bottom: 0; }
-  .mobile-cover h1 span { color: #f7f7f4; }
   .mobile-cover__intro { display: none; }
   .cover-count { display: block; position: absolute; right: 4%; top: 10%; font-size: clamp(90px, 14vw, 210px); font-weight: 900; }
   .mobile-logo { width: 82px; padding: 10px; }
@@ -155,10 +155,11 @@ body.public-catalog { background: #f7f7f4; }
   .mobile-index > .catalog-sheet-footer { margin: auto -1.75cqw 0; }
   .mobile-cover .mobile-logo, .mobile-contact .mobile-logo { width: 19.25vw; height: 12vw; max-width: none; max-height: none; padding: 1.1vw 5.6vw; object-fit: contain; position: relative; z-index: 1; display: block; }
   .mobile-cover .mobile-logo {
-    width: 11vw;
-    padding-inline: 0;
-    margin-left: -1.4167vw;
-    border-radius: 16px;
+    width: 7.03vw; /* Пропорции SVG 68 × 88 при высоте 9.1vw без отступов. */
+    padding: 1.45vw 0;
+    margin-inline-start: calc(-1.4167vw - 1.08vw); /* Отступ заголовка и левое поле SVG. */
+    background: transparent;
+    filter: invert(1);
   }
   .mobile-contact .mobile-logo {
     margin-inline-start: -6.8vw; /* Компенсируем отступы вокруг видимой части SVG. */
@@ -166,13 +167,47 @@ body.public-catalog { background: #f7f7f4; }
     filter: invert(1);
   }
   .mobile-cover__message { position: relative; z-index: 1; max-width: 65%; margin-left: -1.4167vw; }
-  .cover-label { display: block; margin: 0 0 16px; font-size: 2vw; font-weight: 900; text-transform: uppercase; margin-bottom: 1.6vw; }
-  .mobile-cover h1::after { content: ''; display: block; width: 27.0833vw; height: .5vw; margin-top: 3.5vw; background: #d8212a; }
+  .cover-label { display: block; margin: 0 0 16px; font-size: 1.9vw; font-weight: 700; text-transform: uppercase; margin-bottom: 1.6vw; }
+  .mobile-cover h1::after {
+    content: '';
+    display: block;
+    width: 27.0833vw;
+    height: .5vw;
+    margin-top: 3.5vw;
+    background: linear-gradient(#d8212a 50%, transparent 50%);
+  }
   .mobile-cover__subtitle { font-size: 2.1667vw; color: #f7f7f4; line-height: 1.2; letter-spacing: 0; margin-bottom: 2.3vw; }
   .cover-story { display: block; max-width: none; color: #d2d2cc; font-size: 1.6667vw; line-height: 1.4; margin: 0; }
   .mobile-cover__values i { display: none; }
-  .mobile-cover::after { content: ''; position: absolute; width: 66.25vw; height: 66.25vw; border: 0; border-radius: 50%; right: -12.7vw; top: 52.15%; pointer-events: none; transform: translateY(-50%); background: repeating-radial-gradient(circle, transparent 0, transparent calc(3.25vw - 1px), #2d2223 calc(3.25vw - 1px), #2d2223 3.25vw); }
-  .mobile-cover > .cover-count { z-index: 1; display: grid; place-items: center; width: 27.5vw; height: 27.5vw; top: 50.37%; right: 4.6vw; transform: translateY(-50%); border-radius: 50%; background: #d8212a; font-size: 15.8333vw; }
+  .mobile-cover {
+    --cover-circle-center-top: 50.37%;
+    --cover-circle-center-right: 18.35vw;
+  }
+  .mobile-cover::after,
+  .mobile-cover > .cover-count {
+    top: var(--cover-circle-center-top);
+    right: var(--cover-circle-center-right);
+    transform: translate(50%, -50%);
+  }
+  .mobile-cover::after {
+    content: '';
+    position: absolute;
+    width: 66.25vw;
+    height: 66.25vw;
+    border-radius: 50%;
+    pointer-events: none;
+    background: repeating-radial-gradient(circle, transparent 0, transparent calc(3.25vw - 1px), #2d2223 calc(3.25vw - 1px), #2d2223 3.25vw);
+  }
+  .mobile-cover > .cover-count {
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 24.2vw;
+    height: 24.2vw;
+    border-radius: 50%;
+    background: #d8212a;
+    font-size: 13.9333vw;
+  }
   .mobile-contact { padding: 5.25vw 6vw 2vw; min-height: 56.25vw; }
   .mobile-contact .mobile-eyebrow { display: none; }
   .mobile-contact h2 { font-size: 4.5833vw; margin-top: 48px; text-transform: uppercase; line-height: 1.15; letter-spacing: 0; margin: 3.3vw 0 2.9vw; }
@@ -205,8 +240,8 @@ body.public-catalog { background: #f7f7f4; }
   .catalog-index-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 5.4167cqw; margin-bottom: 2.5cqw; }
   .mobile-index ol { columns: auto; column-gap: 5.4167cqw; }
   .mobile-cover { position: relative; min-height: 56.25vw; padding: 3.58vw 6vw 2.35vw; grid-template-rows: auto minmax(3.2vw, 1fr) auto minmax(20px, .6fr) auto; border-left: 18px solid #c5363d; overflow: hidden; border-left-width: 1.4167vw; border-left-color: #d8212a; }
-  .mobile-cover h1 { font-size: 6.3333vw; max-width: 10em; letter-spacing: 0; line-height: 1.025; margin-bottom: 2.25vw; }
-  .mobile-cover__values { font-size: 1.8333vw; word-spacing: 28px; border-bottom: 2px solid #c5363d; padding-bottom: 1vw; display: grid; justify-content: space-between; width: 52vw; margin-left: -1.4167vw; border-color: #d8212a; font-weight: 900; letter-spacing: 0; grid-template-columns: 18vw 21.2vw 1fr; color: #fff; }
+  .mobile-cover h1 { font-size: 5.7vw; font-weight: 700; max-width: 10em; letter-spacing: 0; line-height: 1.025; margin-bottom: 2.25vw; }
+  .mobile-cover__values { font-size: 1.74vw; word-spacing: 28px; border-bottom: 2px solid #c5363d; padding-bottom: 1vw; display: grid; justify-content: space-between; width: 52vw; margin-left: -1.4167vw; border-color: #d8212a; letter-spacing: 0; grid-template-columns: 18vw 21.2vw 1fr; color: #fff; }
   .mobile-contact > p:not(.mobile-eyebrow) { font-size: 1.8333vw; line-height: 1.4; max-width: 76vw; margin-bottom: 4.5vw; }
 }
 
