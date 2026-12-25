@@ -283,14 +283,18 @@ body.public-catalog { background: #f7f7f4; }
   .mobile-program__specs > div { margin-bottom: 17px; }
   .mobile-program__specs > div:last-child { margin-bottom: 0; }
   .catalog-page.program-sheet { margin-bottom: 47.6px; }
-  .mobile-contact { padding: 30.6px 17px 100px; padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+  .mobile-contact {
+    min-height: min(450px, 55svh);
+    padding: 46px 17px 100px;
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+  }
   .mobile-catalog-back:not([hidden]) { width: 44px; height: 44px; right: 17px; }
   .mobile-catalog-back svg { width: 22px; height: 22px; }
   .mobile-contact .mobile-eyebrow { font-size: 9.35px; margin-bottom: 11.9px; }
   .mobile-contact h2 { font-size: 25.5px; margin-bottom: 20.4px; }
-  .mobile-contact > p:not(.mobile-eyebrow) { font-size: 14.45px; margin-bottom: 23.8px; }
-  .mobile-contact .mobile-primary-link { font-size: 11.9px; min-height: 44px; padding: 11.9px 13.6px; border-radius: 11.9px; gap: 6.8px; }
-  .mobile-contact .mobile-secondary-link { font-size: 12.75px; min-height: 44px; padding: 11.9px 13.6px; border-radius: 11.9px; margin-top: 10.2px; }
+  .mobile-contact > p:not(.mobile-eyebrow) { font-size: 14.45px; margin-bottom: 32px; }
+  .mobile-contact .mobile-primary-link { font-size: 11.9px; min-height: 48px; padding: 11.9px 13.6px; border-radius: 11.9px; gap: 6.8px; }
+  .mobile-contact .mobile-secondary-link { font-size: 12.75px; min-height: 48px; padding: 11.9px 13.6px; border-radius: 11.9px; margin-top: 10.2px; }
 
 
 }
